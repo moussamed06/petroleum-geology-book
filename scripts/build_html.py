@@ -1,8 +1,7 @@
 # Digital (HTML) edition. Executed inside scripts/build.py, sharing its parsed source (CH, BOOK, REG ...).
 # Produces dist/html/: index.html, ch01.html ... ch23.html, assets/ (css, js, fonts, search index).
 
-BRAND_SVG = """<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" rx="7" fill="#0c0c0c" stroke="#ff6c02" stroke-width="1.5"/>
-<path d="M3 9 Q3 3 9 3 L23 3" fill="none" stroke="#ff9b51" stroke-width="1.5"/><text x="16" y="21" text-anchor="middle" font-family="Geist,sans-serif" font-weight="600" font-size="12.5" letter-spacing="-.6" fill="#f3f3f3">PG</text></svg>"""
+BRAND_SVG = KMARK(18)
 ICON_SEARCH = '<svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M7 1.5a5.5 5.5 0 1 0 3.4 9.8l3.1 3.2 1.1-1.1-3.2-3.1A5.5 5.5 0 0 0 7 1.5Zm0 1.5a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z"/></svg>'
 ICON_MENU = '<svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 3.5h12V5H2zM2 7.25h12v1.5H2zM2 11h12v1.5H2z"/></svg>'
 ICON_DOWN = '<svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M7.25 2h1.5v7.1l2.7-2.7 1.06 1.06L8 12 3.5 7.46 4.56 6.4l2.7 2.7z"/><path fill="currentColor" d="M3 13h10v1.5H3z"/></svg>'
@@ -45,7 +44,7 @@ def build_html():
 <header class="nav"><div class="in">
 <a class="brand" href="index.html">{BRAND_SVG}<span>{esc(title)}</span></a>
 <nav class="links" aria-label="Book">{ls}</nav>
-<div class="act"><button class="btn sm" type="button" data-open-search aria-label="Search the book">{ICON_SEARCH}<span class="hide-s">Search</span> <span class="kbd">⌘K</span></button>{pdfb}
+<div class="act"><a class="btn sm hide-s kx-home" href="https://kerogenix.vercel.app/">Kerogenix home</a><button class="btn sm" type="button" data-open-search aria-label="Search the book">{ICON_SEARCH}<span class="hide-s">Search</span> <span class="kbd">⌘K</span></button>{pdfb}
 <button class="btn sm menu-btn" type="button" data-open-drawer aria-label="All chapters">{ICON_MENU}</button></div></div></header>"""
 
     def drawer(cur=None):
@@ -55,7 +54,7 @@ def build_html():
             for n in part["chapters"]:
                 cc = ' aria-current="page" style="color:#f3f3f3"' if n == cur else ""
                 rows.append(f'<li><a href="ch{two(n)}.html"{cc} style="text-decoration:none;display:block;padding:6px 0;color:#909090">'
-                            f'<b style="font:500 12px var(--mono);color:#ff9b51;margin-right:10px">{two(n)}</b>{esc(chap_title(n))}</a></li>')
+                            f'<b style="font:500 12px var(--mono);color:#ff5600;margin-right:10px">{two(n)}</b>{esc(chap_title(n))}</a></li>')
             rows.append("</ol>")
         return f"""<div class="drawer" id="drawer" hidden><div class="sheet" role="dialog" aria-label="All chapters">
 <button class="btn sm close" type="button" aria-label="Close">Close</button><h2 style="margin-top:6px"><a href="index.html" style="color:inherit;text-decoration:none">Contents</a></h2>
@@ -192,13 +191,14 @@ def build_html():
     pdf_btn = f'<a class="btn lg" href="{PDF_NAME}" download>{ICON_DOWN}Download the PDF edition</a>' if has_pdf else ""
     landing = head(f"{title} — digital edition", f"{BOOK['subtitle']}: {title}. Digital edition with search, figures, equations, exercises and an English–French glossary.") + f"""
 <body class="landing">{nav("contents")}{drawer()}<main id="main">
-<section class="wrap open"><span class="chip">{esc(BOOK['edition'])} · {esc(BOOK['date'])} · 21 chapters, exercises and glossary</span>
+<section class="wrap open"><div class="kx-kick">{KMARK(14)}<span>A Kerogenix textbook · free for every student</span></div><span class="chip">{esc(BOOK['edition'])} · {esc(BOOK['date'])} · 21 chapters, exercises and glossary</span>
 <h1>{esc(title)}</h1>
 <p class="lead">An integrated university textbook, from source rock to reservoir and from prospect to well: petroleum systems, reservoir rocks and their description, exploration, drilling and wellsite geology, with Mauritanian and North Sea case studies.</p>
 <div class="acts"><a class="btn primary lg" href="ch01.html">Start reading</a>{pdf_btn}<button class="btn lg" type="button" data-open-search>{ICON_SEARCH}Search the book</button></div>
+<div class="kx-author"><img class="ph" src="{IMG('author.jpg')}" alt="Portrait of {esc(BOOK['author'])}" width="64" height="80"><div><b>{esc(BOOK['author'])}</b><span>{esc(BOOK['author_role'])} · {esc(BOOK.get('affiliation',''))}</span></div><img class="uni" src="{IMG('uni-nouakchott.jpg')}" alt="University of Nouakchott" width="56" height="58"></div>
 <div class="invite" aria-hidden="true"><span class="hand">start with chapter 1</span>
-<svg viewBox="0 0 150 70"><path d="M8 6 C 40 2, 92 6, 118 26 C 132 37, 136 50, 131 62" fill="none" stroke="#ff6c02" stroke-width="2" stroke-linecap="round"/>
-<path d="M122 54 L131 63 L139 53" fill="none" stroke="#ff6c02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<svg viewBox="0 0 150 70"><path d="M8 6 C 40 2, 92 6, 118 26 C 132 37, 136 50, 131 62" fill="none" stroke="#ff5600" stroke-width="2" stroke-linecap="round"/>
+<path d="M122 54 L131 63 L139 53" fill="none" stroke="#ff5600" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 </section>
 <div class="wrap"><div class="bigstage"><div class="app">
 <div class="col mini"><div class="tb"><span class="tab on">Contents</span></div>{mini}</div>

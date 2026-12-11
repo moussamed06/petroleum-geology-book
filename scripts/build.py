@@ -9,6 +9,7 @@ Build both editions from the single authoritative source in content/.
 Source of truth: content/book.json (metadata, order) + content/chapters/chNN.html (text, figures, TeX).
 Nothing in dist/ is edited by hand.
 """
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent)); from kerogenix_brand import KMARK, WORDMARK, QR_SVG, STRATA_SVG, BOOK_URL, IMG, AUTHOR_BIO
 import json, re, sys, html, shutil, subprocess, hashlib, time, collections
 from pathlib import Path
 from bs4 import BeautifulSoup, NavigableString, Tag
@@ -292,10 +293,10 @@ def build_pdf():
         title = BOOK["title"]
         for c in BOOK["chapters"]:
             n = c["num"]; lab = f"{two(n)} · {c['title']}" if n <= 21 else c["title"]
-            r.append(f'@page c{two(n)} {{ @top-right {{ content: "{esc(lab)}"; font: 500 6.8pt/1 "Geist Mono",monospace; letter-spacing:.04em; text-transform:uppercase; color:#5e5e5e; vertical-align:bottom; padding-bottom:4mm }} '
-                     f'@top-left {{ content: "{esc(title)}"; font: 400 6.8pt/1 "Geist",sans-serif; color:#8a8a8a; vertical-align:bottom; padding-bottom:4mm }} }}')
-            r.append(f'@page c{two(n)}:left {{ @top-left {{ content: "{esc(lab)}"; font: 500 6.8pt/1 "Geist Mono",monospace; letter-spacing:.04em; text-transform:uppercase; color:#5e5e5e }} '
-                     f'@top-right {{ content: "{esc(title)}"; font: 400 6.8pt/1 "Geist",sans-serif; color:#8a8a8a }} }}')
+            r.append(f'@page c{two(n)} {{ @top-right {{ content: "{esc(lab)}"; font: 500 6.8pt/1 "IBM Plex Mono",monospace; letter-spacing:.04em; text-transform:uppercase; color:#5e5e5e; vertical-align:bottom; padding-bottom:4mm }} '
+                     f'@top-left {{ content: "{esc(title)}"; font: 400 6.8pt/1 "Inter",sans-serif; color:#8a8a8a; vertical-align:bottom; padding-bottom:4mm }} }}')
+            r.append(f'@page c{two(n)}:left {{ @top-left {{ content: "{esc(lab)}"; font: 500 6.8pt/1 "IBM Plex Mono",monospace; letter-spacing:.04em; text-transform:uppercase; color:#5e5e5e }} '
+                     f'@top-right {{ content: "{esc(title)}"; font: 400 6.8pt/1 "Inter",sans-serif; color:#8a8a8a }} }}')
             r.append(f".chapter.c{two(n)} > .chapter-body{{page:c{two(n)}}}")
         return "\n".join(r)
 
@@ -335,14 +336,17 @@ def build_pdf():
         b = BOOK
         cover_svg = SVGS_OPENER_FIRST()
         front = f"""
-<section class="cover"><div class="top"><span class="chip">{esc(b['edition'])} · {esc(b['date'])}</span><span>University textbook</span></div>
-<div class="frame"></div><div class="stage">{cover_svg}</div>
-<div class="titles"><div class="h1">{esc(b['title'])}</div><p class="sub">{esc(b['subtitle'])}</p><span class="pill">21 chapters · exercises · glossary</span></div>
-<div class="foot"><div class="who">{esc(b['author'])}<span>{esc(b['author_role'])}</span></div><div class="ed">Exploration · Reservoirs · Drilling<br>Case studies: Chinguetti · GTA · Brent · Forties · Johan Sverdrup</div></div>
-<div class="ribbon">From source rock to reservoir, and from prospect to well</div></section>
-<section class="titlepage"><div><div class="kicker">{esc(b['edition'])}</div><h1>{esc(b['title'])}</h1><p class="sub">{esc(b['subtitle'])}</p><div class="rule"></div>
+<section class="cover"><div class="art">{STRATA_SVG()}</div>
+<div class="top"><span class="kx">{KMARK(22)}{WORDMARK(15)}</span><span>{esc(b['edition'])} · {esc(b['date'])}</span></div>
+<div class="titles"><div class="kick">A Kerogenix textbook · University edition</div><div class="h1">Petroleum Geology,<br>Mineralogy and <span>Petrography</span></div><p class="sub">An integrated university textbook, from source rock to reservoir and from prospect to well.</p></div>
+<div class="foot"><div class="whobox"><img class="uni" src="{IMG('uni-nouakchott.jpg')}" alt="University of Nouakchott"><div class="who">{esc(b['author'])}<span>{esc(b['author_role'])}<br>{esc(b.get('affiliation',''))}</span></div></div><div class="ed">21 chapters · exercises · glossary<br>Chinguetti · GTA · Brent · Forties · Johan Sverdrup</div></div>
+<div class="ribbon"><span>{BOOK_URL}</span><span class="tl">Every drop has a story. Learn to read it.</span><span class="qr">{QR_SVG()}</span></div></section>
+<section class="titlepage"><div><div class="kx-tp">{KMARK(16, ink="#0b0b0c", blue="#0007cb")}{WORDMARK(11, ink="#0b0b0c")}</div><div class="kicker">A Kerogenix textbook · {esc(b['edition'])}</div><h1>{esc(b['title'])}</h1><p class="sub">{esc(b['subtitle'])}</p><div class="rule"></div>
 <div class="who">{esc(b['author'])}<span>{esc(b['author_role'])}</span></div></div>
-<div class="ed">{esc(b['date'])}</div></section>
+<div class="tp-foot"><img class="uni" src="{IMG('uni-nouakchott.jpg')}" alt="University of Nouakchott"><div class="ed">{esc(b.get('affiliation',''))}<br>{esc(b['date'])}</div></div></section>
+<section class="front about"><h1 class="fm" id="about-the-author">About the author</h1><div class="about-grid"><img class="portrait" src="{IMG('author.jpg')}" alt="Portrait of {esc(b['author'])}">
+<div><p class="name">{esc(b['author'])}</p><p class="role">{esc(b['author_role'])} · {esc(b.get('affiliation',''))}</p><p>{esc(AUTHOR_BIO)}</p>
+<div class="about-logos"><img src="{IMG('uni-nouakchott.jpg')}" alt="University of Nouakchott"><span>{KMARK(14, ink="#0b0b0c", blue="#0007cb")}{WORDMARK(11, ink="#0b0b0c")}</span></div></div></div></section>
 {IMPRINT_HTML()}
 <section class="front"><h1 class="fm" id="contents">Contents</h1><div class="toc">{toc_html(pages)}</div></section>
 {HOWTO_HTML()}
@@ -443,9 +447,16 @@ def build_pdf():
         REPORT["bookmark title rewrite skipped"].append(f"{len(items)} items vs {len(titles)} headings")
     tmp = work / "final-uncompressed.pdf"
     with open(tmp, "wb") as f: w.write(f)
-    subprocess.run(["qpdf", "--object-streams=generate", "--compress-streams=y", "--recompress-flate", "--compression-level=9",
+    if final.exists(): final.unlink()
+    if shutil.which("qpdf"): subprocess.run(["qpdf", "--object-streams=generate", "--compress-streams=y", "--recompress-flate", "--compression-level=9",
                     str(tmp), str(final)], check=False)
-    if not final.exists(): shutil.copy(tmp, final)
+    if not final.exists():
+        try:
+            import pikepdf  # same compression as qpdf when the qpdf CLI is not installed
+            with pikepdf.open(tmp) as pdf:
+                pdf.save(final, object_stream_mode=pikepdf.ObjectStreamMode.generate, compress_streams=True, recompress_flate=True)
+        except ImportError:
+            shutil.copy(tmp, final)
     (work / "book-print.html").write_text(doc2, encoding="utf-8")
     json.dump({"pages": npages2, "toc_pages": pages}, open(BUILD / "pdf-pages.json", "w"), indent=1)
     print(f"PDF: {final} · {npages2} pages · {time.time()-t0:.0f}s")
@@ -483,7 +494,7 @@ def IMPRINT_HTML():
 <h3>Editions</h3><p>This print edition and the digital (HTML) edition are generated from one shared source text. Corrections are made once, in the source, and both editions are rebuilt from it.</p>
 <h3>Figures</h3><p>Every figure carries a provenance tag. Original and hypothetical figures were drawn for this book. Figures marked <em>Data · Real</em> re-plot published values and credit their sources; no published figure is reproduced. Values marked hypothetical are invented for teaching and are not field data.</p>
 <h3>Units and conventions</h3><p>SI units are given first, with field units in brackets. Probabilistic volumes follow the exceedance convention: P90 is the low estimate. Dated facts are given “as of” the date of their source.</p>
-<h3>Typography</h3><p>Set in Geist and Geist Mono (SIL Open Font License), with Noto Sans Greek and DejaVu Sans for Greek letters and symbols. Equations typeset with MathJax.</p>
+<h3>Typography</h3><p>Set in the Kerogenix typefaces: Source Serif 4 for text, Inter for headings, Cormorant Garamond for display lines and IBM Plex Mono for labels (all SIL Open Font License), with Noto Sans Greek and DejaVu Sans for Greek letters and symbols. Equations typeset with MathJax.</p>
 <h3>Disclaimer</h3><p>Worked examples and exercises use hypothetical values unless stated otherwise. Operational, safety and regulatory statements describe the cited documents at their stated dates; readers must follow current regulations, standards and operator procedures.</p>
 </div></section>"""
 
@@ -499,7 +510,7 @@ def HOWTO_HTML():
 
 def COLOPHON_HTML():
     return f"""<section class="colophon"><div class="ribbon">Read it, test it, then take it to the well</div>
-{EMBLEM_SVG}<p>{esc(BOOK['title'])} · {esc(BOOK['edition'])} · {esc(BOOK['date'])}</p>
+<div class="mark">{KMARK(26, ink="#0b0b0c", blue="#0007cb")}</div><p>Published free by Kerogenix · {BOOK_URL}</p><p>{esc(BOOK['title'])} · {esc(BOOK['edition'])} · {esc(BOOK['date'])}</p>
 <p>Built from the shared source text: {STATS['figures']} numbered figures, {STATS['tables']} tables, {STATS['equations']} equations and {STATS['worked']} worked examples.</p></section>"""
 
 EMBLEM_SVG = """<svg class="mark" viewBox="0 0 176 121" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -510,7 +521,7 @@ EMBLEM_SVG = """<svg class="mark" viewBox="0 0 176 121" xmlns="http://www.w3.org
 <path d="M58 30 L132 22 Q140 21 141 29 L146 82 Q147 90 139 91 L64 99 Q56 100 55 92 L50 39 Q49 31 58 30Z" fill="none" stroke="url(#emg)" stroke-width="2.4"/>
 <path d="M62 36 L128 29 Q134 28.5 134.6 34.5 L138.6 80 Q139 86 133 86.6 L68 93 Q62 93.6 61.4 87.6 L57.4 42 Q57 36.5 62 36Z" fill="none" stroke="#ff9b51" stroke-width=".9" opacity=".75"/>
 <path d="M58 30 L132 22 Q140 21 141 29" fill="none" stroke="#ffe2cc" stroke-width="1.4" opacity=".9"/>
-<text x="98" y="68" text-anchor="middle" font-family="Geist, sans-serif" font-weight="600" font-size="24" letter-spacing="-1.2" fill="#ff9b51" transform="rotate(-5 98 64)">PG</text>
+<text x="98" y="68" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="24" letter-spacing="-1.2" fill="#ff9b51" transform="rotate(-5 98 64)">PG</text>
 </svg>"""
 
 if __name__ == "__main__" and DO_PDF:

@@ -18,7 +18,7 @@ scripts/          build.py (both editions), QA scripts, publish_site.sh,
 site/             the built website that Vercel serves (generated; do not edit by hand)
 legacy/           reviewed edition of 28 Nov 2026, kept unchanged for traceability
 reports/          QA report, cleanup change log, register of removed verification flags
-tools/            package.json for the Node build dependencies (Geist fonts, MathJax)
+tools/            package.json for the Node build dependencies (Kerogenix fonts via Fontsource, MathJax)
 vercel.json       serves site/ with no build step
 ```
 
@@ -33,7 +33,7 @@ Vercel to serve `site/` with no install or build step. Every push to `main` rede
 2. One-time setup:
    ```sh
    npm install --prefix tools
-   pip install playwright pypdf beautifulsoup4 && playwright install chromium
+   pip install playwright pypdf beautifulsoup4 qrcode pikepdf && playwright install chromium
    ```
    The build also uses `qpdf` and Poppler (`pdftotext`, `pdffonts`) for compression and checks.
 3. Rebuild, check and refresh the website folder:
@@ -48,3 +48,11 @@ text become links automatically, and the PDF contents page numbers are computed 
 
 Do **not** run `scripts/make_source.sh` after editing `content/`: it regenerates the source from the
 legacy file and would discard your edits. It is kept so the migration can be audited.
+
+## Kerogenix branding
+
+Since December 2026 the book is published by [Kerogenix](https://kerogenix.vercel.app) and follows its brand book:
+Ink and Bone colours with a rare Orange accent, Source Serif 4 for text, Inter for headings, Cormorant Garamond
+for display lines and IBM Plex Mono for labels. The brand layer sits at the end of `themes/print.css` and
+`themes/web.css`; the cover art, K logo and QR code come from `scripts/kerogenix_brand.py`. The website is also
+published inside Kerogenix at `kerogenix.vercel.app/book/`.

@@ -3,7 +3,7 @@
   "subtitle": "An Integrated University Textbook",
   "edition": "First edition",
   "date": "December 2026",
-  "author": "Moussa",
+  "author": "Moussa Mohamed Sid’Ahmed",
   "author_role": "Scientific direction",
   "language": "en",
   "parts": [
@@ -206,5 +206,6 @@
       "deck": "English–French glossary of the terms defined in Chapters 1–21, with the chapters in which each term is introduced.",
       "glossary_entries": 734
     }
-  ]
+  ],
+  "affiliation": "University of Nouakchott"
 }

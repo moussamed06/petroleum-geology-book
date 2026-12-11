@@ -10,7 +10,11 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@fontsource/cormorant-garamond": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/inter": "^5.3.1",
     "@fontsource/noto-sans": "^5.3.0",
+    "@fontsource/source-serif-4": "^5.3.2",
     "geist": "^1.9.2",
     "mathjax-full": "^3.2.2"
   }
